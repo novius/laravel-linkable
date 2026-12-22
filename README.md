@@ -1,6 +1,6 @@
 # Laravel Linkable
 
-[![Novius CI](https://github.com/novius/laravel-linkable/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/novius/laravel-linkable/actions/workflows/main.yml)
+[![Tests](https://github.com/novius/laravel-linkable/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/novius/laravel-linkable/actions/workflows/tests.yml)
 [![Packagist Release](https://img.shields.io/packagist/v/novius/laravel-linkable.svg?maxAge=1800&style=flat-square)](https://packagist.org/packages/novius/laravel-linkable)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](http://www.gnu.org/licenses/agpl-3.0)
 
@@ -13,8 +13,16 @@ Provide a Linkable Nova Field.
 
 ## Requirements
 
-* PHP >= 8.2
-* Laravel >= 10.0
+| | Allowed | Tested by the CI |
+|---|---|---|
+| PHP | 8.2 or higher | 8.3, 8.4, 8.5 |
+| Laravel | 10, 11, 12, 13 | 12, 13 |
+| Filament (optional) | 4, 5 | 4, 5 |
+| Nova (optional) | 4, 5 | 5 |
+
+The CI tests the allowed versions that can still be installed: every Laravel 10 and 11 release is affected by a
+security advisory, which Composer refuses to install, Nova 4 does not support Laravel 12, and the development tools
+(Pest 4, Pint) require PHP 8.3. A job also runs the tests with the lowest allowed dependencies.
 
 ## Installation
 
@@ -27,8 +35,8 @@ composer require novius/laravel-linkable
 Optionally, you can also: 
 
 ```bash
-php artisan vendor:publish --provider="Novius\LaravelLinkable\LaravelLinkableServiceProvider" --tag=config
-php artisan vendor:publish --provider="Novius\LaravelLinkable\LaravelLinkableServiceProvider" --tag=lang
+php artisan vendor:publish --tag=laravel-linkable-config
+php artisan vendor:publish --tag=laravel-linkable-lang
 ```
 
 ## Usage
@@ -251,19 +259,37 @@ class AppServiceProvider extends ServiceProvider
 }
 ```
 
-### Testing
+## Development
 
 ```bash
-composer run test
+composer lint        # fix the code style with Laravel Pint
+composer test        # code style check, static analysis (PHPStan) and tests (Pest)
+composer test:unit   # tests only
+composer serve       # run the workbench application
 ```
 
-## CS Fixer
+Laravel Nova, a development dependency, is installed from its private repository: Composer asks for a Nova license.
 
-Lint your code with Laravel Pint using:
+## Changelog
 
-```bash
-composer run cs-fix
-```
+Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
+
+### Publishing a release
+
+Releases and their tags are created by the CI, never by hand:
+
+1. In `CHANGELOG.md`, rename `## [Unreleased](…/compare/x.y.z...HEAD)` to
+   `## [x.y.z](https://github.com/novius/laravel-linkable/compare/<previous>...x.y.z) - YYYY-MM-DD`, then reopen
+   an empty `## [Unreleased](https://github.com/novius/laravel-linkable/compare/x.y.z...HEAD)` above it.
+2. Commit and push to `main` (or to a maintenance branch `n.x`). Once all the jobs of the `tests` workflow pass, its
+   `release` job creates the GitHub release `x.y.z` and its tag on the pushed commit, with the `x.y.z` section of
+   `CHANGELOG.md` as release notes. If the tag already exists (push without a version bump), it does nothing.
+
+A version bumped in `CHANGELOG.md` is therefore released as soon as it reaches `main`.
+
+## Contributing
+
+Contributions are welcome! Leave an issue on GitHub, or create a Pull Request.
 
 ## Licence
 
