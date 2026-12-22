@@ -1,15 +1,19 @@
 /vendor
+/build
+/.phpunit.cache
+/.phpunit.result.cache
+/coverage
 composer.lock
 auth.json
 .phpunit.cache
+.phpunit.result.cache
 
 # IDE Stuff
 /.fleet
-/.idea
-/.vscode
+.idea
+.vscode
 /nbproject
 
-# OS crappy files
+# OS files
 .DS_Store
 Thumbs.db
-

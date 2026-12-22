@@ -1,0 +1,12 @@
+parameters:
+    # Level 10 is the highest level
+    level: 8
+
+    paths:
+        - src
+        - config
+
+    tmpDir: build/phpstan
+
+    editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
+    editorUrlTitle: '%%file%%:%%line%%'

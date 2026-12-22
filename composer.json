@@ -1,4 +1,5 @@
 {
+    "$schema": "https://getcomposer.org/schema.json",
     "name": "novius/laravel-linkable",
     "description": "A Laravel Eloquent model trait for linkable resource",
     "keywords": [
@@ -22,19 +23,20 @@
         }
     ],
     "require": {
-        "php": ">=8.2",
+        "php": "^8.2",
         "laravel-lang/locales": "^2.10",
-        "laravel/framework": "^10.0 | ^11.0 | ^12.0 | ^13.0"
+        "laravel/framework": "^10.0 || ^11.0 || ^12.0 || ^13.0"
     },
     "require-dev": {
-        "filament/filament": "^4.0.17 | ^5.0",
-        "larastan/larastan": "^2.0 | ^3.0",
-        "laravel/nova": "^4.0 | ^5.0",
-        "laravel/pint": "^1.7",
-        "mcamara/laravel-localization": "^2.2",
-        "novius/laravel-translatable": "^1.0 | ^2.0",
-        "orchestra/testbench": "^9.0 | ^10.0 | ^11.0",
-        "pestphp/pest": "^2.34.9 | ^v3.7.4"
+        "filament/filament": "^4.0.17 || ^5.0",
+        "larastan/larastan": "^3.9",
+        "laravel/nova": "^4.0 || ^5.0",
+        "laravel/pint": "^1.29",
+        "novius/laravel-translatable": "^1.0 || ^2.0",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "pestphp/pest": "^4.6 || ^5.0",
+        "pestphp/pest-plugin-laravel": "^4.1 || ^5.0",
+        "phpstan/extension-installer": "^1.4"
     },
     "autoload": {
         "psr-4": {
@@ -56,35 +58,47 @@
         }
     ],
     "scripts": {
-        "test": [
-            "vendor/bin/pest --colors=always"
-        ],
-        "cs-fix": [
-            "./vendor/bin/pint -v"
-        ],
-        "lint": [
-            "@composer cs-fix -- --test"
-        ],
-        "phpstan": [
-            "./vendor/bin/phpstan analyse --memory-limit=2G"
-        ],
         "post-autoload-dump": [
             "@clear",
             "@prepare"
         ],
-        "clear": "@php vendor/bin/testbench package:purge-skeleton --ansi",
-        "prepare": "@php vendor/bin/testbench package:discover --ansi",
-        "build": "@php vendor/bin/testbench workbench:build --ansi",
+        "prepare": [
+            "@php vendor/bin/testbench package:discover --ansi"
+        ],
+        "build": [
+            "@php vendor/bin/testbench workbench:build --ansi"
+        ],
         "serve": [
             "Composer\\Config::disableProcessTimeout",
             "@build",
             "@php vendor/bin/testbench serve --ansi"
+        ],
+        "lint": [
+            "vendor/bin/pint --parallel"
+        ],
+        "lint:check": [
+            "vendor/bin/pint --parallel --test"
+        ],
+        "analyse": [
+            "vendor/bin/phpstan analyse --memory-limit 1G"
+        ],
+        "test:unit": [
+            "@php vendor/bin/pest"
+        ],
+        "test": [
+            "@lint:check",
+            "@analyse",
+            "@test:unit"
+        ],
+        "clear": [
+            "@php vendor/bin/testbench package:purge-skeleton --ansi"
         ]
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "pestphp/pest-plugin": true
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
         }
     },
     "extra": {
@@ -93,5 +107,7 @@
                 "Novius\\LaravelLinkable\\LaravelLinkableServiceProvider"
             ]
         }
-    }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }
