@@ -9,6 +9,9 @@ use RuntimeException;
 
 class LinkableConfig
 {
+    /**
+     * @var array<int, string>
+     */
     public array $optionSearch;
 
     /**
@@ -17,6 +20,8 @@ class LinkableConfig
      * function(\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model $query) {
      *     $query->where('example', 'value');
      * }
+     *
+     * @param  array<int, string>|null  $optionSearch
      */
     public function __construct(
         public ?string $routeName,
@@ -33,18 +38,24 @@ class LinkableConfig
         if ($getUrlCallback === null && $this->routeName === null) {
             throw new RuntimeException('You must set a route name or a closure to get the url');
         }
+
         if ($getUrlCallback === null && $this->routeParameterName === null) {
             throw new RuntimeException('You must set a route parameter name if you set a route name');
         }
         $this->optionSearch = $optionSearch ?? [];
+
         if ($optionSearch === null && is_string($optionLabel)) {
             $this->optionSearch = [$optionLabel];
         }
+
         if (class_exists('Filament\FilamentManager') && empty($this->optionSearch)) {
             throw new RuntimeException('You must set a search column or an array of search columns');
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $extraParameters
+     */
     public function getUrl(Model $model, array $extraParameters = []): ?string
     {
         if ($this->getUrlCallback !== null) {
@@ -53,11 +64,13 @@ class LinkableConfig
 
         $locale = app()->getLocale();
         $localeColumn = Linkable::getModelLocaleColumn($model);
+
         if ($localeColumn !== null) {
             $locale = $model->{$localeColumn};
         }
 
-        if (Linkable::hasRoute($this->routeName, $locale)) {
+        // The constructor requires a route name when there is no url callback
+        if ($this->routeName !== null && Linkable::hasRoute($this->routeName, $locale)) {
             return Linkable::route($this->routeName, [
                 ...$extraParameters,
                 $this->routeParameterName => $model->{$model->getRouteKeyName()},

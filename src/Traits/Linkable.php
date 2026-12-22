@@ -55,6 +55,7 @@ trait Linkable
 
         $previewTokenField = $this->linkableConfig()->previewTokenField;
         $guard = config('laravel-linkable.guard_preview');
+
         if (empty($guard) && $previewTokenField !== null) {
             $params['previewToken'] = $this->{$previewTokenField};
         }
@@ -76,6 +77,7 @@ trait Linkable
         $guard = config('laravel-linkable.guard_preview');
         /** @var Model|Builder $query */
         $query = $this->newQuery();
+
         if ($this->linkableConfig()->resolveQuery) {
             $this->linkableConfig()->resolveQuery->call($this, $query);
         }
@@ -91,6 +93,7 @@ trait Linkable
         }
 
         $queryNotPreview = $query->clone();
+
         if ($this->linkableConfig()->resolveNotPreviewQuery) {
             $this->linkableConfig()->resolveNotPreviewQuery->call($this, $queryNotPreview);
         }

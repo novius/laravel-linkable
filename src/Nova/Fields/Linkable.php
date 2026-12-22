@@ -10,12 +10,15 @@ use Novius\LaravelLinkable\Facades\Linkable as LinkableFacade;
 
 class Linkable extends Select
 {
+    /**
+     * @var array<int, string>
+     */
     public array $optionsClasses = [];
 
     public function __construct(
         $name,
         $attribute = null,
-        ?callable $resolveCallback = null
+        ?callable $resolveCallback = null,
     ) {
         parent::__construct($name, $attribute, $resolveCallback);
 
@@ -33,13 +36,14 @@ class Linkable extends Select
         if (! config('laravel-linkable.disable_localization') && Locales::installed()->count() >= 2) {
             $novaRequest = app(NovaRequest::class);
             $model = $novaRequest->findResource()->model();
-            $localeColumn = LinkableFacade::getModelLocaleColumn($model);
+            $localeColumn = $model !== null ? LinkableFacade::getModelLocaleColumn($model) : null;
+
             if ($localeColumn !== null) {
                 $this->dependsOn(
                     [$localeColumn],
                     function (Linkable $field, NovaRequest $request, FormData $formData) use ($localeColumn, $optionCallback) {
                         $field->options($optionCallback($formData->string($localeColumn)));
-                    }
+                    },
                 );
             }
         }
@@ -48,14 +52,19 @@ class Linkable extends Select
         $this->displayUsingLabels();
         $this->options(function () use ($optionCallback) {
             $locale = null;
+
             if (! config('laravel-linkable.disable_localization') && Locales::installed()->count() >= 2) {
                 $novaRequest = app(NovaRequest::class);
                 $model = $novaRequest->findResource()->resource;
-                $localeColumn = LinkableFacade::getModelLocaleColumn($model);
-                if ($localeColumn !== null) {
-                    $locale = $model->{$localeColumn};
-                } else {
-                    $locale = LinkableFacade::getModelLocale($model);
+
+                if ($model !== null) {
+                    $localeColumn = LinkableFacade::getModelLocaleColumn($model);
+
+                    if ($localeColumn !== null) {
+                        $locale = $model->{$localeColumn};
+                    } else {
+                        $locale = LinkableFacade::getModelLocale($model);
+                    }
                 }
             }
 
@@ -63,6 +72,9 @@ class Linkable extends Select
         });
     }
 
+    /**
+     * @param  array<int, string>  $classes  Classes of linkable models, or `route` for the linkable routes
+     */
     public function optionsClasses(array $classes): static
     {
         $this->optionsClasses = $classes;

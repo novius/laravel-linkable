@@ -15,7 +15,6 @@ use Illuminate\View\View;
 use LaravelLang\Locales\Facades\Locales;
 use Livewire\Component;
 use Novius\LaravelLinkable\Facades\Linkable as LinkableFacade;
-use Novius\LaravelLinkable\Traits\Linkable;
 
 /**
  * @property-read Schema $form
@@ -24,22 +23,31 @@ class LinkableFields extends Component implements HasSchemas
 {
     use InteractsWithForms;
 
+    /**
+     * @var array<int, string>
+     */
     public array $linkableClasses = [];
 
     public ?string $locale = null;
 
     public ?string $initState = null;
 
+    /**
+     * @var array<string, mixed>|null
+     */
     public ?array $data = [];
 
     public function mount(): void
     {
         $this->data['locale'] = $this->locale;
+
         if ($this->initState !== null) {
             $infos = explode(':', $this->initState);
+
             if (count($infos) >= 2) {
                 $this->data['group'] = $infos[0];
                 $this->data['item'] = $infos[1];
+
                 if (count($infos) >= 3) {
                     $this->data['locale'] = $infos[2];
                 }
@@ -74,9 +82,11 @@ class LinkableFields extends Component implements HasSchemas
                         ->getSearchResultsUsing(function (Get $get, string $search) {
                             $group = $get('group');
                             $locale = $get('locale');
+
                             if ($group === null) {
                                 return [];
                             }
+
                             if ($group === 'route') {
                                 return LinkableFacade::links(['route'])
                                     ->filter(fn ($item) => Str::contains($item['label'], $search))
@@ -86,14 +96,19 @@ class LinkableFields extends Component implements HasSchemas
                                     ->toArray();
                             }
 
-                            /** @var Model&Linkable $model */
                             $model = new $group;
+
+                            if (! $model instanceof Model || ! method_exists($model, 'linkableConfig')) {
+                                return [];
+                            }
                             $config = $model->linkableConfig();
+
                             if ($config === null) {
                                 return [];
                             }
 
                             $query = $config->optionsQuery ? $config->optionsQuery->call($model, $model::query()) : $model::query();
+
                             if ($locale !== null && LinkableFacade::getModelLocaleColumn($model) !== null) {
                                 $query->withLocale($locale);
                             }
@@ -113,23 +128,29 @@ class LinkableFields extends Component implements HasSchemas
                         })
                         ->getOptionLabelUsing(function (Get $get, $value) {
                             $group = $get('group');
+
                             if ($group === null) {
                                 return null;
                             }
+
                             if ($group === 'route') {
                                 return LinkableFacade::links(['route'])
-                                    ->firstWhere('id', $value)
-                                    ?->label;
+                                    ->firstWhere('id', $value)['label'] ?? null;
                             }
 
-                            /** @var Model&Linkable $model */
                             $model = new $group;
+
+                            if (! $model instanceof Model || ! method_exists($model, 'linkableConfig')) {
+                                return null;
+                            }
                             $config = $model->linkableConfig();
+
                             if ($config === null) {
                                 return null;
                             }
 
                             $model = $model::query()->find($value);
+
                             if ($model === null) {
                                 return null;
                             }

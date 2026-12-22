@@ -7,6 +7,9 @@ use Filament\Forms\Components\ViewField;
 
 class Linkable extends ViewField
 {
+    /**
+     * @var array<int, string>|Closure|null
+     */
     protected array|Closure|null $linkableClasses = null;
 
     protected Closure|string|null $locale = null;
@@ -18,6 +21,9 @@ class Linkable extends ViewField
         $this->view('laravel-linkable::linkable');
     }
 
+    /**
+     * @param  array<int, string>|Closure  $classes  Classes of linkable models, or `route` for the linkable routes
+     */
     public function setLinkableClasses(array|Closure $classes): static
     {
         $this->linkableClasses = $classes;
@@ -25,6 +31,9 @@ class Linkable extends ViewField
         return $this;
     }
 
+    /**
+     * @return array<int, string>
+     */
     public function getLinkableClasses(): array
     {
         return (array) ($this->evaluate($this->linkableClasses) ?? []);

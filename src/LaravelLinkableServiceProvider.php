@@ -32,7 +32,7 @@ class LaravelLinkableServiceProvider extends ServiceProvider
                 Livewire::addNamespace(
                     'laravel-linkable',
                     classNamespace: 'Novius\\LaravelLinkable\\Livewire',
-                    classPath: __DIR__.'/Livewire'
+                    classPath: __DIR__.'/Livewire',
                 );
             } else {
                 Livewire::component('laravel-linkable::linkable-fields', LinkableFields::class);
@@ -43,7 +43,7 @@ class LaravelLinkableServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(
-            __DIR__.'/../config/laravel-linkable.php', 'laravel-linkable'
+            __DIR__.'/../config/laravel-linkable.php', 'laravel-linkable',
         );
 
         $this->app->singleton(LinkableService::class, function () {
