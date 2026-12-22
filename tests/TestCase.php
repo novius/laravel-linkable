@@ -4,8 +4,11 @@ namespace Novius\LaravelLinkable\Tests;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Router;
 use Livewire\LivewireServiceProvider;
 use Novius\LaravelLinkable\LaravelLinkableServiceProvider;
+use Novius\LaravelLinkable\Tests\Http\Controllers\LinkableController;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class TestCase extends Orchestra
@@ -17,7 +20,7 @@ abstract class TestCase extends Orchestra
         Factory::guessFactoryNamesUsing(
             static function (string $modelName) {
                 return 'Novius\\LaravelLinkable\\Tests\\Database\\Factories\\'.class_basename($modelName).'Factory';
-            }
+            },
         );
 
         $this->setUpDatabase($this->app);
@@ -29,6 +32,16 @@ abstract class TestCase extends Orchestra
             LivewireServiceProvider::class,
             LaravelLinkableServiceProvider::class,
         ];
+    }
+
+    /**
+     * The route of the linkable model of the tests (`routeName` of its config).
+     *
+     * @param  Router  $router
+     */
+    protected function defineRoutes($router): void
+    {
+        $router->middleware(SubstituteBindings::class)->get('/model/{model}', [LinkableController::class, 'show']);
     }
 
     public function getEnvironmentSetUp($app): void

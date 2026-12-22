@@ -2,14 +2,11 @@
 
 namespace Novius\LaravelLinkable;
 
-use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Livewire\LivewireManager;
 use Novius\LaravelLinkable\Livewire\LinkableFields;
 use Novius\LaravelLinkable\Service\LinkableService;
-use Novius\LaravelLinkable\Tests\Http\Controllers\LinkableController;
 
 class LaravelLinkableServiceProvider extends ServiceProvider
 {
@@ -21,10 +18,6 @@ class LaravelLinkableServiceProvider extends ServiceProvider
 
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'laravel-linkable');
         $this->publishes([__DIR__.'/../lang' => lang_path('vendor/laravel-linkable')], 'lang');
-
-        if ($this->app->runningUnitTests() && is_dir(__DIR__.'/../tests')) {
-            Route::middleware(SubstituteBindings::class)->get('/model/{model}', [LinkableController::class, 'show']);
-        }
 
         if (class_exists('Livewire\Livewire')) {
             /** @phpstan-ignore-next-line  */
