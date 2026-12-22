@@ -22,7 +22,7 @@ class LaravelLinkableServiceProvider extends ServiceProvider
         }
 
         if (class_exists('Livewire\Livewire')) {
-            /** @phpstan-ignore-next-line  */
+            // Livewire 4 registers the components of a namespace, Livewire 3 one by one
             if (method_exists(LivewireManager::class, 'addNamespace')) {
                 Livewire::addNamespace(
                     'laravel-linkable',

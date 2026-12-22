@@ -10,3 +10,14 @@ parameters:
 
     editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
     editorUrlTitle: '%%file%%:%%line%%'
+
+    # Livewire 3 and 4 are both allowed: the service provider checks which API the installed version offers
+    ignoreErrors:
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/LaravelLinkableServiceProvider.php
+            reportUnmatched: false
+        -
+            identifier: staticMethod.notFound
+            path: src/LaravelLinkableServiceProvider.php
+            reportUnmatched: false
