@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Novius\LaravelLinkable\Facades\Linkable;
 use Novius\LaravelLinkable\Service\LinkableService;
 use Novius\LaravelLinkable\Tests\Models\ChildLinkableModel;
@@ -61,4 +62,19 @@ it('only lists the links of the given locale', function () {
 
     expect($service->links([], 'fr')->pluck('label')->all())->toBe(['Title fr'])
         ->and($service->links()->pluck('label')->all())->toBe(['Title en', 'Title fr']);
+});
+
+it('lists the groups of the models and of the routes', function () {
+    Route::get('contact', fn () => 'contact')->name('contact');
+    Route::get('legal', fn () => 'legal')->name('legal');
+    Route::getRoutes()->refreshNameLookups();
+    $service = new LinkableService([
+        'linkable_models' => [LinkableModel::class],
+        'linkable_routes' => ['contact' => 'Contact', 'legal' => 'Legal notice'],
+    ]);
+
+    expect($service->groups()->all())->toBe([
+        LinkableModel::class => 'Model',
+        'route' => trans('laravel-linkable::linkable.route_group'),
+    ]);
 });

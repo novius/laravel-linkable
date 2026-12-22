@@ -164,7 +164,7 @@ class LinkableService
         if (empty($classes) || in_array('route', $classes, true)) {
             foreach ($this->routes as $routeName => $translation) {
                 if (Route::has($routeName)) {
-                    $groups->push('route', trans('laravel-linkable::linkable.route_group'));
+                    $groups->put('route', trans('laravel-linkable::linkable.route_group'));
                 }
             }
         }

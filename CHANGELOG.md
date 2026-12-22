@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Linkable::getModelLocale()` returns `null` for the class name of a translatable model instead of failing.
 - `Linkable::links()` given a locale filters the models using `novius/laravel-translatable` by this locale: the
   options of the Nova field are now those of the locale of the edited model.
+- `Linkable::groups()` gives the group of the routes under the `route` key: the routes can be picked again in the
+  Filament field.
 
 ## [2.1.3](https://github.com/novius/laravel-linkable/compare/2.1.2...2.1.3) - 2026-06-26
 
