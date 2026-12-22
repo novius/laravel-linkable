@@ -1,0 +1,47 @@
+<?php
+
+use Novius\LaravelLinkable\Facades\Linkable;
+use Novius\LaravelLinkable\Service\LinkableService;
+use Novius\LaravelLinkable\Tests\Models\ChildLinkableModel;
+use Novius\LaravelLinkable\Tests\Models\LinkableModel;
+
+it('resolves the route binding of a published model', function () {
+    $linkable = LinkableModel::factory()->contextDefault()->published()->create();
+
+    $this->get('/model/'.$linkable->id)->assertOk();
+});
+
+it('does not resolve the route binding of a model that is not published', function () {
+    $linkable = LinkableModel::factory()->contextDefault()->create();
+
+    $this->get('/model/'.$linkable->id)->assertNotFound();
+});
+
+it('does not resolve the route binding of a model out of the query of its config', function () {
+    $linkable = LinkableModel::factory()->published()->create();
+
+    $this->get('/model/'.$linkable->id)->assertNotFound();
+});
+
+it('resolves the route binding of a model that is not published with its preview token', function () {
+    $linkable = LinkableModel::factory()->contextDefault()->create();
+
+    $this->get('/model/'.$linkable->id.'?previewToken='.$linkable->preview_token)->assertOk();
+});
+
+it('lists the configured and added models', function () {
+    $service = new LinkableService(['linkable_models' => [LinkableModel::class]]);
+
+    expect($service->models()->all())->toBe([LinkableModel::class]);
+
+    $service->addModels([ChildLinkableModel::class]);
+
+    // The parent class is left out when its child class is listed
+    expect($service->models()->all())->toBe([ChildLinkableModel::class]);
+});
+
+it('lists the models on the facade', function () {
+    Linkable::addModels([LinkableModel::class]);
+
+    expect(Linkable::models())->toContain(LinkableModel::class);
+});

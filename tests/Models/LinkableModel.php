@@ -54,7 +54,7 @@ class LinkableModel extends Model
             resolveNotPreviewQuery: function (Builder|LinkableModel $query) {
                 $query->where('published', true);
             },
-            previewTokenField: 'preview_token'
+            previewTokenField: 'preview_token',
         );
     }
 }

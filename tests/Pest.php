@@ -1,3 +1,5 @@
 <?php
 
-// uses(Tests\TestCase::class);
+use Novius\LaravelLinkable\Tests\TestCase;
+
+uses(TestCase::class)->in(__DIR__);
