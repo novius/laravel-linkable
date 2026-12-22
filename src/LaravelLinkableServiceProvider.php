@@ -13,11 +13,13 @@ class LaravelLinkableServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'laravel-linkable');
-
-        $this->publishes([__DIR__.'/../config/laravel-linkable.php' => config_path('laravel-linkable.php')], 'config');
-
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'laravel-linkable');
-        $this->publishes([__DIR__.'/../lang' => lang_path('vendor/laravel-linkable')], 'lang');
+
+        if ($this->app->runningInConsole()) {
+            // The generic tags `config` and `lang` are kept for the projects that use them
+            $this->publishes([__DIR__.'/../config/laravel-linkable.php' => config_path('laravel-linkable.php')], ['laravel-linkable-config', 'config']);
+            $this->publishes([__DIR__.'/../lang' => lang_path('vendor/laravel-linkable')], ['laravel-linkable-lang', 'lang']);
+        }
 
         if (class_exists('Livewire\Livewire')) {
             /** @phpstan-ignore-next-line  */
