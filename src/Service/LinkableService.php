@@ -10,7 +10,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Novius\LaravelLinkable\Configs\LinkableConfig;
-use Novius\LaravelLinkable\Facades\Linkable as LinkableFacade;
 use Novius\LaravelLinkable\Traits\Linkable;
 use ReflectionClass;
 use ReflectionException;
@@ -100,7 +99,7 @@ class LinkableService
 
                 $query = $config->optionsQuery ? $config->optionsQuery->call($model, $model::query()) : $model::query();
 
-                if ($locale !== null && LinkableFacade::getModelLocaleColumn(__CLASS__) !== null) {
+                if ($locale !== null && $this->getModelLocaleColumn($model) !== null) {
                     $query->withLocale($locale);
                 }
 

@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Novius\LaravelLinkable\Facades\Linkable;
 use Novius\LaravelLinkable\Service\LinkableService;
 use Novius\LaravelLinkable\Tests\Models\ChildLinkableModel;
 use Novius\LaravelLinkable\Tests\Models\LinkableModel;
+use Novius\LaravelLinkable\Tests\Models\TranslatableLinkableModel;
 
 it('resolves the route binding of a published model', function () {
     $linkable = LinkableModel::factory()->contextDefault()->published()->create();
@@ -44,4 +46,19 @@ it('lists the models on the facade', function () {
     Linkable::addModels([LinkableModel::class]);
 
     expect(Linkable::models())->toContain(LinkableModel::class);
+});
+
+it('only lists the links of the given locale', function () {
+    // Inserted without the model events: Translatable only accepts the installed locales
+    DB::table('translatable_linkable_models')->insert(collect(['en', 'fr'])->map(fn (string $locale) => [
+        'title' => 'Title '.$locale,
+        'description' => '',
+        'context' => 'default',
+        'preview_token' => 'token',
+        'locale' => $locale,
+    ])->all());
+    $service = new LinkableService(['linkable_models' => [TranslatableLinkableModel::class]]);
+
+    expect($service->links([], 'fr')->pluck('label')->all())->toBe(['Title fr'])
+        ->and($service->links()->pluck('label')->all())->toBe(['Title en', 'Title fr']);
 });
