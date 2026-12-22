@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Facade;
 use Novius\LaravelLinkable\Service\LinkableService;
 
 /**
+ * @method static Collection<int, class-string<Model>> models()
  * @method static void addModels(array $classes)
  * @method static void addRoutes(array $routes)
  * @method static Collection groups(array $classes = [])

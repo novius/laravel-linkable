@@ -34,6 +34,17 @@ class LinkableService
         $this->autoloadModels(Arr::get($config, 'autoload_models_in'));
     }
 
+    /**
+     * The linkable models: those of `linkable_models`, those found in `autoload_models_in` and those added by
+     * `addModels()`, without a model whose child class is also listed.
+     *
+     * @return Collection<int, class-string<Model>>
+     */
+    public function models(): Collection
+    {
+        return $this->models->values();
+    }
+
     public function addModels(array $classes): void
     {
         $models = $this->models->merge($classes)->unique();

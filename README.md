@@ -211,6 +211,18 @@ return [
 ];
 ```
 
+#### Linkable models
+
+`Linkable::models()` lists the linkable models: those of `linkable_models`, those found in `autoload_models_in` and
+those added by a package with `Linkable::addModels()`. A model whose child class is also listed is left out.
+
+```php
+use Novius\LaravelLinkable\Facades\Linkable;
+
+Linkable::addModels([\Provider\Package\Models\Model::class]);
+Linkable::models(); // Collection of the class names
+```
+
 If you want to customize the way Linkable generates URLs (by default the native `route()` method of Laravel), you can define your own method.
 Indispensable if you use a localization package for the routes.
 Add this in your ServiceProvider:
