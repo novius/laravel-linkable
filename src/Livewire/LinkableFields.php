@@ -96,6 +96,10 @@ class LinkableFields extends Component implements HasSchemas
                                     ->toArray();
                             }
 
+                            if (! $this->isLinkableGroup($group)) {
+                                return [];
+                            }
+
                             $model = new $group;
 
                             if (! $model instanceof Model || ! method_exists($model, 'linkableConfig')) {
@@ -138,6 +142,10 @@ class LinkableFields extends Component implements HasSchemas
                                     ->firstWhere('id', $value)['label'] ?? null;
                             }
 
+                            if (! $this->isLinkableGroup($group)) {
+                                return null;
+                            }
+
                             $model = new $group;
 
                             if (! $model instanceof Model || ! method_exists($model, 'linkableConfig')) {
@@ -165,6 +173,15 @@ class LinkableFields extends Component implements HasSchemas
                 ]),
             ])
             ->statePath('data');
+    }
+
+    /**
+     * Whether a group sent by the form is a linkable model offered by the field: the class is instantiated next.
+     */
+    protected function isLinkableGroup(string $group): bool
+    {
+        return LinkableFacade::models()->contains($group)
+            && (empty($this->linkableClasses) || in_array($group, $this->linkableClasses, true));
     }
 
     public function render(): View

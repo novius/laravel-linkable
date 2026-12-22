@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Novius\LaravelLinkable\Facades\Linkable;
+use Novius\LaravelLinkable\Livewire\LinkableFields;
 use Novius\LaravelLinkable\Service\LinkableService;
 use Novius\LaravelLinkable\Tests\Models\ChildLinkableModel;
 use Novius\LaravelLinkable\Tests\Models\LinkableModel;
@@ -77,4 +78,17 @@ it('lists the groups of the models and of the routes', function () {
         LinkableModel::class => 'Model',
         'route' => trans('laravel-linkable::linkable.route_group'),
     ]);
+});
+
+it('only instantiates the linkable models offered by the field', function () {
+    Linkable::addModels([LinkableModel::class]);
+    $isLinkableGroup = fn (array $linkableClasses, string $group) => (function () use ($linkableClasses, $group) {
+        $this->linkableClasses = $linkableClasses;
+
+        return $this->isLinkableGroup($group);
+    })->call(new LinkableFields);
+
+    expect($isLinkableGroup([], LinkableModel::class))->toBeTrue()
+        ->and($isLinkableGroup([], DB::class))->toBeFalse()
+        ->and($isLinkableGroup(['route'], LinkableModel::class))->toBeFalse();
 });
